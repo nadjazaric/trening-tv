@@ -28,7 +28,17 @@ h1,h2,.big,.btn,.tag{font-family:"Barlow Condensed",Barlow,sans-serif}
 .list{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:10px}
 .list li{display:grid;grid-template-columns:3ch minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--panel);border-radius:14px;padding:14px 20px;font-size:clamp(18px,2vw,26px)}
 .yt{display:inline-block;margin-top:6px;font-size:clamp(16px,1.6vw,22px);color:#ff6b6b;text-decoration:none;font-weight:600;padding:4px 0}.yt:hover,.yt:focus-visible{text-decoration:underline;outline:none}
-.vid{margin-top:18px;aspect-ratio:16/9;width:100%;max-height:42vh;border-radius:14px;overflow:hidden;background:#000}.vid iframe{width:100%;height:100%;border:0;display:block}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.pn{margin:0;background:var(--panel);border-radius:14px;padding:10px 10px 12px}
+.pn svg{width:100%;height:auto;display:block}
+.pn .fg{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.pn .hd{fill:var(--ink)}.pn .fl{stroke:var(--line);stroke-width:3}
+.pn .ar{fill:none;stroke:var(--go);stroke-width:4;stroke-linecap:round;marker-end:url(#ah)}
+.rest .pn .ar{stroke:var(--rest)}
+.pn .lb{fill:var(--mute);font:600 14px Barlow,sans-serif;text-anchor:middle}
+.pn figcaption{font-size:clamp(15px,1.5vw,22px);line-height:1.25;margin-top:6px}
+.pn figcaption b{color:var(--go);font-family:"Barlow Condensed";margin-right:4px}
+.note{color:var(--mute);font-size:15px;margin-top:8px}
 .list .n{color:var(--mute);font-family:"Barlow Condensed";font-weight:800}
 .list .d{color:var(--go);font-family:"Barlow Condensed";font-weight:600;white-space:nowrap}
 .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
@@ -69,9 +79,10 @@ kbd{background:var(--panel);border-radius:6px;padding:1px 8px;color:var(--ink)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c6f432"/></marker></defs></svg>
 <section id="start">
   <h1>Zagrijavanje</h1>
-  <p class="sub">Otvori na TV-u, pritisni Kreni i prati. Vježbe sa ponavljanjima završavaš sa OK, vremenske se same odbrojavaju. Uz svaku vježbu ide primjer sa YouTubea, bez zvuka i u petlji.</p>
+  <p class="sub">Otvori na TV-u, pritisni Kreni i prati. Vježbe sa ponavljanjima završavaš sa OK, vremenske se same odbrojavaju. Uz svaku vježbu su skice u koracima.</p>
   <ol class="list" id="list"></ol>
   <div class="row" style="margin-bottom:18px">
     <div class="opt">Odmor između serija i vježbi:
@@ -95,7 +106,8 @@ kbd{background:var(--panel);border-radius:6px;padding:1px 8px;color:var(--ink)}
       <span class="tag" id="tag">RADI</span>
       <h2 id="name"></h2>
       <div id="meta"></div>
-      <div class="vid"><iframe id="vf" title="Primjer vježbe" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+      <div class="strip" id="strip"></div>
+      <p class="note">Skice su orijentacione. Ako se razlikuju od Everfita, važi Everfit.</p>
     </div>
     <div class="dial">
       <svg viewBox="0 0 100 100"><circle id="trk" cx="50" cy="50" r="45"/><circle id="arc" cx="50" cy="50" r="45"/></svg>
@@ -122,17 +134,57 @@ kbd{background:var(--panel);border-radius:6px;padding:1px 8px;color:var(--ink)}
 <script>
 {
 const EX=[
- {n:"Quadruped Breathing",reps:10,sets:2,yt:"HDyEgfQySiQ"},
- {n:"Cat Cow",reps:10,sets:1,yt:"LIVJZZyZ2qM"},
- {n:"Quadruped Thoracic Rotations",reps:5,sets:2,yt:"z2zv526I7M8"},
- {n:"Active Thoracic Extension",sec:25,sets:1,yt:"qR4ZlkdkClA"},
- {n:"90/90 External Hip Rotation Stretch",sec:20,sets:2,yt:"0ZYqmhAbC7k"},
- {n:"Body Weight Glute Bridge",reps:15,sets:2,yt:"miOMbmj5LiA"}
+ {n:"Quadruped Breathing",reps:10,sets:2},
+ {n:"Cat Cow",reps:10,sets:1},
+ {n:"Quadruped Thoracic Rotations",reps:5,sets:2},
+ {n:"Active Thoracic Extension",sec:25,sets:1},
+ {n:"90/90 External Hip Rotation Stretch",sec:20,sets:2},
+ {n:"Body Weight Glute Bridge",reps:15,sets:2}
 ];
 const $=id=>document.getElementById(id);
+const Q={hip:[70,80],c:[105,80],sh:[140,80],head:[158,72],arms:[[[140,80],[140,100],[140,120]]],legs:[[[70,80],[70,120],[28,120]]]};
+const P=(o)=>Object.assign({},Q,o);
+const PR={hip:[82,114],c:[111,114],sh:[140,113],head:[158,108],arms:[[[140,113],[160,118],[168,113]]],legs:[[[82,114],[52,116],[22,117]]]};
+const SU={hip:[100,112],c:[74,112],sh:[48,112],head:[32,106],arms:[[[48,112],[72,117],[96,118]]],legs:[[[100,112],[130,82],[150,118]]]};
+const up=(x,y1,y2)=>`<path class="ar" d="M${x} ${y1}V${y2}"/>`;
+const S={
+ "Quadruped Breathing":[
+  [Q,"Na sve četiri: šake ispod ramena, koljena ispod kukova"],
+  [P({extra:up(100,96,110)+up(120,96,110)}),"Udah: stomak i rebra se šire"],
+  [P({c:[105,66],head:[154,82],extra:up(105,60,44)}),"Izdah: leđa se blago zaobljavaju"]],
+ "Cat Cow":[
+  [Q,"Početak na sve četiri"],
+  [P({c:[105,98],head:[162,62]}),"Udah: stomak ka podu, pogled naprijed"],
+  [P({c:[105,56],head:[150,88],extra:up(105,52,36)}),"Izdah: leđa u luk, brada ka grudima"]],
+ "Quadruped Thoracic Rotations":[
+  [P({arms:[[[140,80],[140,100],[140,120]],[[140,80],[150,56],[158,70]]]}),"Jedna šaka iza glave"],
+  [P({head:[150,86],arms:[[[140,80],[140,100],[140,120]],[[140,80],[116,106],[146,92]]],extra:`<path class="ar" d="M152 56Q120 70 126 98"/>`}),"Lakat ka suprotnoj ruci"],
+  [P({head:[156,64],arms:[[[140,80],[140,100],[140,120]],[[140,80],[138,32],[154,56]]],extra:`<path class="ar" d="M126 100Q112 60 132 30"/>`}),"Otvori lakat ka plafonu, prati ga pogledom"]],
+ "Active Thoracic Extension":[
+  [PR,"Na stomaku, šake ispod čela"],
+  [Object.assign({},PR,{sh:[136,98],c:[112,112],head:[154,86],arms:[[[136,98],[156,100],[164,90]]],extra:up(120,92,74)}),"Podigni grudi od poda, pogled ostaje ka podu"],
+  [Object.assign({},PR,{extra:`<path class="ar" d="M150 76V96"/>`}),"Polako spusti i ponovi"]],
+ "90/90 External Hip Rotation Stretch":[
+  [{top:true},"Obje noge savijene pod 90° (pogled odozgo)"],
+  [{hip:[90,112],c:[90,87],sh:[90,62],head:[90,48],arms:[[[90,62],[112,84],[134,108]]],legs:[[[90,112],[140,114],[120,119]]]},"Sjedi uspravno, duga leđa"],
+  [{hip:[90,112],c:[102,92],sh:[122,74],head:[134,62],arms:[[[122,74],[140,96],[156,116]]],legs:[[[90,112],[140,114],[120,119]]],extra:`<path class="ar" d="M104 58Q124 46 142 52"/>`},"Nagni se naprijed preko prednje noge i drži"]],
+ "Body Weight Glute Bridge":[
+  [SU,"Na leđima, koljena savijena, stopala na podu"],
+  [Object.assign({},SU,{hip:[100,88],c:[74,100],legs:[[[100,88],[138,72],[150,118]]],extra:up(100,108,96)}),"Podigni karlicu i stisni zadnjicu"],
+  [Object.assign({},SU,{extra:`<path class="ar" d="M100 76V96"/>`}),"Polako spusti"]]
+};
+const L=(a)=>`<polyline points="${a.map(p=>p.join(",")).join(" ")}"/>`;
+function fig(f){
+  if(f.top)return `<g class="fg"><line x1="88" y1="80" x2="112" y2="80"/>${L([[90,80],[60,40],[96,13]])}${L([[110,80],[150,50],[177,86]])}</g><circle class="hd" cx="100" cy="86" r="9"/><text x="100" y="130" class="lb">odozgo</text>`;
+  const sp=`<path d="M${f.hip} Q${f.c} ${f.sh}"/>`;
+  const nk=L([f.sh,f.head]);
+  return `<g class="fg">${sp}${nk}${f.legs.map(L).join("")}${f.arms.map(L).join("")}</g><circle class="hd" cx="${f.head[0]}" cy="${f.head[1]}" r="9"/>${f.extra||""}`;
+}
+function strip(name){const st=S[name];if(!st)return"";return st.map(([f,t],i)=>`<figure class="pn"><svg viewBox="0 0 200 140" aria-hidden="true">${f.top?"":'<line class="fl" x1="6" y1="124" x2="194" y2="124"/>'}${fig(f)}</svg><figcaption><b>${i+1}</b> ${t}</figcaption></figure>`).join("")}
+
 const desc=e=>e.reps?e.reps+" ponavljanja":e.sec+" sekundi";
 const ser=n=>n===1?"1 serija":n+" serije";
-$("list").innerHTML=EX.map((e,i)=>`<li><span class="n">${i+1}</span><span>${e.n}<br><a class="yt" href="https://www.youtube.com/watch?v=${e.yt}" target="_blank" rel="noopener">▶ Primjer na YouTubeu</a></span><span class="d">${desc(e)} × ${ser(e.sets)}</span></li>`).join("");
+$("list").innerHTML=EX.map((e,i)=>`<li><span class="n">${i+1}</span><span>${e.n}</span><span class="d">${desc(e)} × ${ser(e.sets)}</span></li>`).join("");
 
 let REST=15;const RO=[10,15,20,30];
 const drawRest=()=>{$("restOpt").innerHTML=RO.map(s=>`<button class="btn" data-s="${s}" aria-pressed="${s===REST}">${s} s</button>`).join("")};
@@ -168,7 +220,7 @@ function show(){
   if(st.t==="rest"){shown=nextWork(k+1);}
   const se=shown.e;
   $("tag").textContent=st.t==="work"?"RADI":st.t==="prep"?"SPREMI SE":"ODMOR";
-  $("name").textContent=se.n;const src=`https://www.youtube-nocookie.com/embed/${se.yt}?autoplay=1&mute=1&loop=1&playlist=${se.yt}&controls=0&modestbranding=1&rel=0&playsinline=1`;if($("vf").dataset.id!==se.yt){$("vf").dataset.id=se.yt;$("vf").src=src}
+  $("name").textContent=se.n;if($("strip").dataset.n!==se.n){$("strip").dataset.n=se.n;$("strip").innerHTML=strip(se.n)}
   $("meta").textContent=(st.t==="rest"?"Sljedeće · ":"")+`Serija ${shown.s} od ${se.sets} · `+desc(se);
   const nw=st.t==="work"?nextWork(k+1):st.t==="prep"?null:nextWork(nextIdx(k+1));
   $("next").innerHTML=st.t==="prep"?"Postavi se u položaj":nw?`Poslije: <b></b>`:"Ovo je posljednja";
@@ -209,7 +261,7 @@ function start(){
   lastTick=performance.now();clearInterval(timer);timer=setInterval(loop,200);
   wake();go(0);
 }
-function finish(){clearInterval(timer);$("vf").src="about:blank";$("vf").dataset.id="";beep(880,.3);setTimeout(()=>beep(1100,.5),300);$("run").classList.add("hide");$("end").classList.remove("hide");$("tot").textContent=fmt(elapsed);$("again").focus()}
+function finish(){clearInterval(timer);beep(880,.3);setTimeout(()=>beep(1100,.5),300);$("run").classList.add("hide");$("end").classList.remove("hide");$("tot").textContent=fmt(elapsed);$("again").focus()}
 function togglePause(){paused=!paused;lastTick=performance.now();$("run").classList.toggle("paused",paused);$("pz").classList.toggle("hide",!paused);$("pause").textContent=paused?"Nastavi":"Pauza"}
 function back(){let j=k-1;while(j>0&&steps[j].t==="rest")j--;if(j>0&&steps[j-1]&&steps[j-1].t==="prep")j--;go(j)}
 
