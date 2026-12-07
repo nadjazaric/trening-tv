@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="sr-ME">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zagrijavanje na TV-u</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: miran trener uz strunjaču, bez buke, čitljiv s kauča
+   IDEA: semafor u sali – jedan ogroman broj, jedna riječ, ništa više
+   PICTURE: ogroman prsten odbrojavanja / broj ponavljanja na sredini ekrana
+   COLOUR and TYPE: duboka noćna plava, svijetli tekst, limeta za "radi", toplo narandžasta za odmor; Barlow Condensed
+   LAYOUT: traka napretka gore, vježba lijevo, prsten desno, "Sljedeće" dolje; na uskom ekranu sve u koloni */
+:root{color-scheme:dark;--bg:#0b1420;--panel:#132233;--ink:#eef4fa;--mute:#8ea3b8;--go:#c6f432;--rest:#ff9a3c;--line:#22384f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.btn,.tag{font-family:"Barlow Condensed",Barlow,sans-serif}
+.btn{font-size:clamp(20px,2.2vw,30px);font-weight:800;border:0;border-radius:14px;padding:.55em 1.2em;min-height:56px;cursor:pointer;background:var(--panel);color:var(--ink);letter-spacing:.02em}
+.btn.main{background:var(--go);color:#0b1420}
+.btn:focus-visible{outline:5px solid #fff;outline-offset:4px}
+.hide{display:none!important}
+/* start */
+#start{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+#start h1{font-size:clamp(40px,6vw,72px);line-height:1.02;margin:0 0 .2em;font-weight:800}
+#start p.sub{color:var(--mute);margin:0 0 28px;font-size:20px}
+.list{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:10px}
+.list li{display:grid;grid-template-columns:3ch minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--panel);border-radius:14px;padding:14px 20px;font-size:clamp(18px,2vw,26px)}
+.yt{display:inline-block;margin-top:6px;font-size:clamp(16px,1.6vw,22px);color:#ff6b6b;text-decoration:none;font-weight:600;padding:4px 0}.yt:hover,.yt:focus-visible{text-decoration:underline;outline:none}
+.vid{margin-top:18px;aspect-ratio:16/9;width:100%;max-height:42vh;border-radius:14px;overflow:hidden;background:#000}.vid iframe{width:100%;height:100%;border:0;display:block}
+.list .n{color:var(--mute);font-family:"Barlow Condensed";font-weight:800}
+.list .d{color:var(--go);font-family:"Barlow Condensed";font-weight:600;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.opt{display:flex;gap:8px;align-items:center;color:var(--mute);flex-wrap:wrap}
+.opt .btn{font-size:20px;min-height:48px;padding:.3em .9em}
+.opt .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.keys{color:var(--mute);font-size:16px;margin-top:22px}
+kbd{background:var(--panel);border-radius:6px;padding:1px 8px;color:var(--ink)}
+/* run */
+#run{min-height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:clamp(16px,2.5vw,40px) max(4vw,16px);gap:clamp(12px,2vh,28px)}
+.bar{display:flex;gap:6px}
+.bar i{flex:1;height:10px;border-radius:5px;background:var(--line)}
+.bar i.done{background:var(--go)}.bar i.now{background:#fff}
+.top{display:flex;justify-content:space-between;color:var(--mute);font-size:clamp(16px,1.6vw,22px);margin-top:10px;gap:12px;flex-wrap:wrap}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4vw;align-items:center}
+.tag{display:inline-block;font-weight:800;font-size:clamp(20px,2.4vw,34px);padding:.1em .6em;border-radius:10px;background:var(--go);color:#0b1420}
+.rest .tag{background:var(--rest)}
+#name{font-size:clamp(44px,7vw,120px);line-height:1;margin:.25em 0 .2em;font-weight:800;text-wrap:balance}
+#meta{font-size:clamp(22px,2.6vw,40px);color:var(--mute)}
+.dial{position:relative;aspect-ratio:1;width:min(100%,62vh);justify-self:center}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dial circle{fill:none;stroke-width:9}
+#trk{stroke:var(--line)}
+#arc{stroke:var(--go);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.rest #arc{stroke:var(--rest)}
+.dial .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.big{font-size:clamp(90px,17vh,220px);font-weight:800;line-height:.9}
+.unit{font-size:clamp(20px,2.6vh,34px);color:var(--mute);font-family:"Barlow Condensed";font-weight:600}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+#next{font-size:clamp(18px,2vw,30px);color:var(--mute)}
+#next b{color:var(--ink);font-weight:600}
+.paused .dial{opacity:.35}
+#pz{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font:800 clamp(48px,8vw,120px) "Barlow Condensed";letter-spacing:.05em;pointer-events:none}
+#end{min-height:100vh;display:grid;place-content:center;text-align:center;gap:20px;padding:24px}
+#end h1{font-size:clamp(56px,9vw,140px);margin:0;line-height:1;color:var(--go)}
+@media(max-width:760px){.stage{grid-template-columns:1fr}.dial{width:min(80vw,46vh)}}
+@media(prefers-reduced-motion:reduce){#arc{transition:none}}
+</style>
+</head>
+<body>
+<section id="start">
+  <h1>Zagrijavanje</h1>
+  <p class="sub">Otvori na TV-u, pritisni Kreni i prati. Vježbe sa ponavljanjima završavaš sa OK, vremenske se same odbrojavaju. Uz svaku vježbu ide primjer sa YouTubea, bez zvuka i u petlji.</p>
+  <ol class="list" id="list"></ol>
+  <div class="row" style="margin-bottom:18px">
+    <div class="opt">Odmor između serija i vježbi:
+      <span class="row" id="restOpt"></span>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn main" id="go">Kreni ▶</button>
+    <button class="btn" id="fs">Cijeli ekran</button>
+  </div>
+  <p class="keys">Daljinski ili tastatura: <kbd>OK / Enter</kbd> gotovo ili dalje · <kbd>→</kbd> preskoči · <kbd>←</kbd> nazad · <kbd>Space</kbd> pauza. Zvuk: tri kratka tona pred kraj odbrojavanja, dugi ton kad vježba počinje.</p>
+</section>
+
+<section id="run" class="hide">
+  <div>
+    <div class="bar" id="bar"></div>
+    <div class="top"><span id="pos"></span><span id="clock">0:00</span></div>
+  </div>
+  <div class="stage">
+    <div>
+      <span class="tag" id="tag">RADI</span>
+      <h2 id="name"></h2>
+      <div id="meta"></div>
+      <div class="vid"><iframe id="vf" title="Primjer vježbe" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    </div>
+    <div class="dial">
+      <svg viewBox="0 0 100 100"><circle id="trk" cx="50" cy="50" r="45"/><circle id="arc" cx="50" cy="50" r="45"/></svg>
+      <div class="in"><div class="big" id="num"></div><div class="unit" id="unit"></div></div>
+    </div>
+  </div>
+  <div class="foot">
+    <div id="next"></div>
+    <div class="row">
+      <button class="btn" id="back">← Nazad</button>
+      <button class="btn" id="pause">Pauza</button>
+      <button class="btn main" id="done">Gotovo ✓</button>
+    </div>
+  </div>
+  <div id="pz" class="hide">PAUZA</div>
+</section>
+
+<section id="end" class="hide">
+  <h1>Zagrijavanje gotovo</h1>
+  <p style="font-size:26px;color:var(--mute);margin:0">Ukupno vrijeme: <b id="tot" style="color:var(--ink)"></b></p>
+  <div class="row" style="justify-content:center"><button class="btn main" id="again">Ponovo</button></div>
+</section>
+
+<script>
+{
+const EX=[
+ {n:"Quadruped Breathing",reps:10,sets:2,yt:"HDyEgfQySiQ"},
+ {n:"Cat Cow",reps:10,sets:1,yt:"LIVJZZyZ2qM"},
+ {n:"Quadruped Thoracic Rotations",reps:5,sets:2,yt:"z2zv526I7M8"},
+ {n:"Active Thoracic Extension",sec:25,sets:1,yt:"qR4ZlkdkClA"},
+ {n:"90/90 External Hip Rotation Stretch",sec:20,sets:2,yt:"0ZYqmhAbC7k"},
+ {n:"Body Weight Glute Bridge",reps:15,sets:2,yt:"miOMbmj5LiA"}
+];
+const $=id=>document.getElementById(id);
+const desc=e=>e.reps?e.reps+" ponavljanja":e.sec+" sekundi";
+const ser=n=>n===1?"1 serija":n+" serije";
+$("list").innerHTML=EX.map((e,i)=>`<li><span class="n">${i+1}</span><span>${e.n}<br><a class="yt" href="https://www.youtube.com/watch?v=${e.yt}" target="_blank" rel="noopener">▶ Primjer na YouTubeu</a></span><span class="d">${desc(e)} × ${ser(e.sets)}</span></li>`).join("");
+
+let REST=15;const RO=[10,15,20,30];
+const drawRest=()=>{$("restOpt").innerHTML=RO.map(s=>`<button class="btn" data-s="${s}" aria-pressed="${s===REST}">${s} s</button>`).join("")};
+drawRest();
+$("restOpt").addEventListener("click",ev=>{const b=ev.target.closest("[data-s]");if(!b)return;REST=+b.dataset.s;try{localStorage.setItem("zg-rest",REST)}catch(e){}drawRest();$("restOpt").querySelector(`[data-s="${REST}"]`).focus()});
+try{const r=+localStorage.getItem("zg-rest");if(RO.includes(r)){REST=r;drawRest()}}catch(e){}
+
+/* koraci: prep (5 s prije vremenske), work, rest */
+let steps=[];
+function build(){
+  steps=[];
+  EX.forEach((e,i)=>{for(let s=1;s<=e.sets;s++){
+    if(e.sec)steps.push({t:"prep",e,i,s,dur:5});
+    steps.push({t:"work",e,i,s,dur:e.sec||0});
+    const last=i===EX.length-1&&s===e.sets;
+    if(!last)steps.push({t:"rest",e,i,s,dur:REST});
+  }});
+}
+
+let ac;const beep=(f,d)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+
+let k=0,left=0,timer=null,paused=false,t0=0,elapsed=0,lastTick=0;
+const C=2*Math.PI*45;$("arc").style.strokeDasharray=C;
+const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+
+function nextWork(from){for(let j=from;j<steps.length;j++)if(steps[j].t==="work")return steps[j];return null}
+function show(){
+  const st=steps[k],e=st.e,run=$("run");
+  run.classList.toggle("rest",st.t!=="work");
+  const nb=EX.map((x,i)=>`<i class="${i<st.i?"done":i===st.i?"now":""}"></i>`).join("");$("bar").innerHTML=nb;
+  $("pos").textContent=`Vježba ${st.i+1} od ${EX.length}`;
+  let shown=st;
+  if(st.t==="rest"){shown=nextWork(k+1);}
+  const se=shown.e;
+  $("tag").textContent=st.t==="work"?"RADI":st.t==="prep"?"SPREMI SE":"ODMOR";
+  $("name").textContent=se.n;const src=`https://www.youtube-nocookie.com/embed/${se.yt}?autoplay=1&mute=1&loop=1&playlist=${se.yt}&controls=0&modestbranding=1&rel=0&playsinline=1`;if($("vf").dataset.id!==se.yt){$("vf").dataset.id=se.yt;$("vf").src=src}
+  $("meta").textContent=(st.t==="rest"?"Sljedeće · ":"")+`Serija ${shown.s} od ${se.sets} · `+desc(se);
+  const nw=st.t==="work"?nextWork(k+1):st.t==="prep"?null:nextWork(nextIdx(k+1));
+  $("next").innerHTML=st.t==="prep"?"Postavi se u položaj":nw?`Poslije: <b></b>`:"Ovo je posljednja";
+  if(nw&&st.t!=="prep")$("next").querySelector("b").textContent=`${nw.e.n} (serija ${nw.s})`;
+  $("done").textContent=st.t==="work"&&e.reps?"Gotovo ✓":"Dalje →";
+  if(st.t==="work"&&e.reps){$("num").textContent=e.reps;$("unit").textContent="ponavljanja";$("arc").style.strokeDashoffset=0;left=0}
+  else{left=st.dur;tick(true)}
+}
+function nextIdx(j){/* preskoči sljedeći work (onaj koji je prikazan) */for(;j<steps.length;j++)if(steps[j].t==="work")return j+1;return steps.length}
+function tick(first){
+  const st=steps[k];
+  $("num").textContent=Math.ceil(left);
+  $("unit").textContent="sekundi";
+  $("arc").style.strokeDashoffset=C*(1-left/st.dur);
+  if(!first&&left<=3&&left>0)beep(660,.15);
+}
+function go(j){
+  if(j<0)j=0;
+  if(j>=steps.length){finish();return}
+  k=j;show();
+  if(steps[k].t==="work")beep(880,.45);
+  $("done").focus();
+}
+function loop(){
+  const now=performance.now(),dt=(now-lastTick)/1000;lastTick=now;
+  if(paused)return;
+  elapsed+=dt;$("clock").textContent=fmt(elapsed);
+  const st=steps[k];
+  if(st&&st.dur&&!(st.t==="work"&&st.e.reps)){
+    const before=Math.ceil(left);left-=dt;
+    if(Math.ceil(left)!==before)tick();
+    if(left<=0)go(k+1);
+  }
+}
+function start(){
+  build();elapsed=0;paused=false;beep(1,.01);
+  $("start").classList.add("hide");$("end").classList.add("hide");$("run").classList.remove("hide");
+  lastTick=performance.now();clearInterval(timer);timer=setInterval(loop,200);
+  wake();go(0);
+}
+function finish(){clearInterval(timer);$("vf").src="about:blank";$("vf").dataset.id="";beep(880,.3);setTimeout(()=>beep(1100,.5),300);$("run").classList.add("hide");$("end").classList.remove("hide");$("tot").textContent=fmt(elapsed);$("again").focus()}
+function togglePause(){paused=!paused;lastTick=performance.now();$("run").classList.toggle("paused",paused);$("pz").classList.toggle("hide",!paused);$("pause").textContent=paused?"Nastavi":"Pauza"}
+function back(){let j=k-1;while(j>0&&steps[j].t==="rest")j--;if(j>0&&steps[j-1]&&steps[j-1].t==="prep")j--;go(j)}
+
+let wl=null;async function wake(){try{wl=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("run").classList.contains("hide"))wake()});
+
+$("go").addEventListener("click",start);
+$("again").addEventListener("click",start);
+$("done").addEventListener("click",()=>go(k+1));
+$("back").addEventListener("click",back);
+$("pause").addEventListener("click",togglePause);
+$("fs").addEventListener("click",()=>{try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}});
+document.addEventListener("keydown",ev=>{
+  if($("run").classList.contains("hide"))return;
+  const key=ev.key;
+  if(key==="ArrowRight"||key==="MediaTrackNext"){ev.preventDefault();go(k+1)}
+  else if(key==="ArrowLeft"||key==="MediaTrackPrevious"){ev.preventDefault();back()}
+  else if(key===" "||key==="MediaPlayPause"||key==="p"){ev.preventDefault();togglePause()}
+  else if(key==="Enter"&&document.activeElement===document.body){ev.preventDefault();go(k+1)}
+});
+}
+</script>
+</body>
+</html>
